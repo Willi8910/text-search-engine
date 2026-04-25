@@ -1,0 +1,57 @@
+<% content_for :title, "Documents – Knowledge Assistant" %>
+
+<h1 style="margin-bottom:24px">Knowledge Assistant</h1>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+  <%# Upload form %>
+  <div>
+    <h2 style="font-size:1.1rem;margin-bottom:12px">Upload Document</h2>
+    <%= form_with url: documents_path, method: :post, local: true do |f| %>
+      <div style="margin-bottom:12px">
+        <%= f.label :title, "Title", style: "display:block;margin-bottom:4px;font-weight:bold" %>
+        <%= f.text_field :title, placeholder: "Document title",
+            style: "width:100%;padding:8px;border:1px solid #cbd5e0;border-radius:4px;box-sizing:border-box" %>
+      </div>
+      <div style="margin-bottom:12px">
+        <%= f.label :raw_content, "Content", style: "display:block;margin-bottom:4px;font-weight:bold" %>
+        <%= f.text_area :raw_content, rows: 10, placeholder: "Paste your text here…",
+            style: "width:100%;padding:8px;border:1px solid #cbd5e0;border-radius:4px;box-sizing:border-box;font-family:inherit" %>
+      </div>
+      <%= f.submit "Ingest Document",
+          style: "background:#3182ce;color:white;padding:10px 20px;border:none;border-radius:4px;cursor:pointer" %>
+    <% end %>
+  </div>
+
+  <%# Document list %>
+  <div>
+    <h2 style="font-size:1.1rem;margin-bottom:12px">
+      Ingested Documents (<%= @documents.count %>)
+    </h2>
+
+    <% if @documents.empty? %>
+      <p style="color:#718096">No documents yet. Upload one to get started.</p>
+    <% else %>
+      <ul style="list-style:none;padding:0;margin:0">
+        <% @documents.each do |doc| %>
+          <li style="border:1px solid #e2e8f0;border-radius:4px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <strong><%= doc.title %></strong>
+              <div style="font-size:0.85rem;color:#718096;margin-top:2px">
+                <%= doc.chunks.count %> chunks &middot;
+                <%= doc.created_at.strftime("%b %d, %Y") %>
+              </div>
+            </div>
+            <%= button_to "Delete", document_path(doc), method: :delete,
+                data: { confirm: "Delete \"#{doc.title}\"?" },
+                style: "background:#e53e3e;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:0.85rem" %>
+          </li>
+        <% end %>
+      </ul>
+
+      <div style="margin-top:16px">
+        <%= link_to "Ask a question →", new_search_path,
+            style: "color:#3182ce;text-decoration:none;font-weight:bold" %>
+      </div>
+    <% end %>
+  </div>
+</div>

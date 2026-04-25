@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Text Search Engine" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Text Search Engine">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <nav style="background:#2d3748;padding:12px 24px;display:flex;gap:24px;align-items:center">
+      <%= link_to "Documents", documents_path, style: "color:white;text-decoration:none;font-weight:bold" %>
+      <%= link_to "Ask a Question", new_search_path, style: "color:#90cdf4;text-decoration:none" %>
+    </nav>
+
+    <div style="max-width:900px;margin:0 auto;padding:24px">
+      <% if flash[:notice] %>
+        <div style="background:#c6f6d5;color:#276749;padding:12px;border-radius:4px;margin-bottom:16px">
+          <%= flash[:notice] %>
+        </div>
+      <% end %>
+      <% if flash[:alert] %>
+        <div style="background:#fed7d7;color:#9b2c2c;padding:12px;border-radius:4px;margin-bottom:16px">
+          <%= flash[:alert] %>
+        </div>
+      <% end %>
+
+      <%= yield %>
+    </div>
+  </body>
+</html>
