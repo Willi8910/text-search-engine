@@ -1,0 +1,21 @@
+<% content_for :title, "Ask a Question" %>
+
+<h1 style="margin-bottom:24px">Ask a Question</h1>
+
+<% if Document.count.zero? %>
+  <div style="background:#fefcbf;color:#744210;padding:16px;border-radius:4px;margin-bottom:24px">
+    No documents have been ingested yet.
+    <%= link_to "Upload a document first", documents_path, style: "color:#744210;font-weight:bold" %>.
+  </div>
+<% end %>
+
+<%= form_with url: searches_path, method: :post, local: true do |f| %>
+  <div style="margin-bottom:16px">
+    <%= f.label :query, "Your Question", style: "display:block;margin-bottom:8px;font-weight:bold;font-size:1.1rem" %>
+    <%= f.text_area :query, rows: 3,
+        placeholder: "What would you like to know?",
+        style: "width:100%;padding:10px;border:1px solid #cbd5e0;border-radius:4px;box-sizing:border-box;font-size:1rem;font-family:inherit" %>
+  </div>
+  <%= f.submit "Search",
+      style: "background:#3182ce;color:white;padding:10px 24px;border:none;border-radius:4px;cursor:pointer;font-size:1rem" %>
+<% end %>
