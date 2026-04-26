@@ -61,6 +61,38 @@ class Vectorizer
         .gsub(/[^a-z0-9\s]/, "")
         .split
         .reject { |w| STOP_WORDS.include?(w) || w.length < 2 }
+        .map { |w| stem(w) }
+  end
+
+  # Basic English suffix stripper — reduces inflected words to a common root
+  # so "grows"/"growing"/"grew" and "succulent"/"succulents" share the same token.
+  def stem(word)
+    return word if word.length < 4
+
+    # ies -> y  (berries -> berry, cities -> city)
+    return word[0..-4] + "y" if word.end_with?("ies") && word.length > 4
+
+    # es after sibilants (boxes -> box, watches -> watch)
+    return word[0..-3] if word.end_with?("ses", "xes", "zes", "ches", "shes")
+
+    # ing (watering -> water, running -> run)
+    if word.end_with?("ing") && word.length > 5
+      base = word[0..-4]
+      return base[0..-2] if base[-1] == base[-2] # drop doubled consonant
+      return base
+    end
+
+    # ed (watered -> water, stopped -> stop)
+    if word.end_with?("ed") && word.length > 4
+      base = word[0..-3]
+      return base[0..-2] if base[-1] == base[-2]
+      return base
+    end
+
+    # plural s (grows -> grow, plants -> plant) but not glass, focus
+    return word[0..-2] if word.end_with?("s") && !word.end_with?("ss", "us") && word.length > 3
+
+    word
   end
 
   private

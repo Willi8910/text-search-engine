@@ -2,21 +2,17 @@ require "cgi"
 
 module ApplicationHelper
   # Highlights occurrences of query words inside +text+.
-  # Uses CGI.escapeHTML on a plain String to avoid ActiveSupport::SafeBuffer's
-  # gsub override (which escapes block return values in Rails 8), so <mark> tags
-  # render correctly. XSS-safe: all text portions are HTML-escaped before wrapping.
+  # Stems query terms so "water" also highlights "watering", "watered", etc.
+  # XSS-safe: all text portions are HTML-escaped before wrapping.
   def highlight_query_terms(text, query)
     return h(text) if query.blank?
 
-    terms = query.downcase
-                 .gsub(/[^a-z0-9\s]/, "")
-                 .split
-                 .uniq
-                 .reject { |w| w.length <= 1 || Vectorizer::STOP_WORDS.include?(w) }
-
+    # Use Vectorizer's tokenize to get stemmed, stop-word-filtered terms
+    terms = Vectorizer.new(query).tokenize(query).uniq
     return h(text) if terms.empty?
 
-    pattern = Regexp.union(terms.map { |t| /\b#{Regexp.escape(t)}\b/i })
+    # \w* after stem catches inflected forms (e.g. "water" matches "watering")
+    pattern = Regexp.union(terms.map { |t| /\b#{Regexp.escape(t)}\w*\b/i })
     parts   = text.to_s.split(pattern, -1)
     matches = text.to_s.scan(pattern)
 
