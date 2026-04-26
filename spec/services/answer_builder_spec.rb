@@ -28,12 +28,12 @@ RSpec.describe AnswerBuilder do
       expect(subject[:answer].downcase).to include("machine learning").or include("computers").or include("learn")
     end
 
-    it "builds sources with title, chunk_position, and excerpt" do
+    it "builds sources with title, chunk_position, and full content" do
       source = subject[:sources].first
       expect(source[:title]).to eq("AI Overview")
       expect(source[:chunk_position]).to be_a(Integer)
-      expect(source[:excerpt]).to be_a(String)
-      expect(source[:excerpt].length).to be <= 200
+      expect(source[:content]).to be_a(String)
+      expect(source[:content]).to eq(chunk1.content)
     end
 
     it "deduplicates sources" do

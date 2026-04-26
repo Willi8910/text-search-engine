@@ -1,35 +1,55 @@
-<% content_for :title, "Answer" %>
+<% content_for :title, "Answer – #{@search.query}" %>
 
-<h1 style="margin-bottom:24px">Answer</h1>
-
-<div style="background:#ebf8ff;border-left:4px solid #3182ce;padding:16px;border-radius:0 4px 4px 0;margin-bottom:24px">
-  <p style="font-size:0.85rem;color:#718096;margin-bottom:6px">
-    Query: <em><%= @query %></em>
-  </p>
-  <p style="margin:0;font-size:1.05rem;line-height:1.6"><%= @answer %></p>
+<div style="margin-bottom:20px;font-size:0.85rem;color:#718096">
+  <%= link_to "← Search history", searches_path, style: "color:#718096;text-decoration:none" %>
+  &nbsp;·&nbsp;
+  <%= @search.created_at.strftime("%b %d, %Y at %H:%M") %>
 </div>
 
-<% if @sources.any? %>
-  <h2 style="font-size:1rem;margin-bottom:12px">Sources</h2>
+<h1 style="margin-bottom:20px;font-size:1.4rem">Answer</h1>
+
+<div style="background:#ebf8ff;border-left:4px solid #3182ce;padding:16px;border-radius:0 4px 4px 0;margin-bottom:28px">
+  <p style="font-size:0.85rem;color:#718096;margin-bottom:6px">
+    Query: <em><%= @search.query %></em>
+  </p>
+  <p style="margin:0;font-size:1.05rem;line-height:1.6">
+    <%= highlight_query_terms(@search.answer, @search.query) %>
+  </p>
+</div>
+
+<% sources = @search.sources || [] %>
+<% if sources.any? %>
+  <h2 style="font-size:1rem;margin-bottom:12px">
+    Sources (<%= sources.size %>)
+  </h2>
   <ul style="list-style:none;padding:0;margin:0">
-    <% @sources.each do |source| %>
-      <li style="border:1px solid #e2e8f0;border-radius:4px;padding:12px;margin-bottom:8px">
-        <div style="font-weight:bold;margin-bottom:4px">
-          <%= source[:title] %>
-          <span style="font-weight:normal;color:#718096;font-size:0.85rem">
-            (chunk <%= source[:chunk_position] + 1 %>)
+    <% sources.each do |source| %>
+      <%# JSONB deserialises keys as strings, so support both %>
+      <% title    = source["title"]         || source[:title] %>
+      <% position = source["chunk_position"]|| source[:chunk_position] %>
+      <% content  = source["content"]       || source[:content] %>
+      <% distance = source["distance"]      || source[:distance] %>
+      <li style="border:1px solid #e2e8f0;border-radius:6px;margin-bottom:12px;overflow:hidden">
+        <div style="background:#f7fafc;padding:10px 16px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-weight:bold"><%= title %></span>
+          <span style="font-size:0.8rem;color:#718096">
+            chunk <%= position + 1 %>
+            <% if distance %>
+              &nbsp;·&nbsp;distance&nbsp;<code style="font-size:0.8rem"><%= distance %></code>
+            <% end %>
           </span>
         </div>
-        <p style="margin:0;color:#4a5568;font-size:0.9rem;font-style:italic">
-          &ldquo;<%= source[:excerpt] %>&hellip;&rdquo;
-        </p>
+        <p style="margin:0;padding:14px 16px;color:#2d3748;font-size:0.9rem;line-height:1.7;white-space:pre-wrap"><%=
+          highlight_query_terms(content.to_s, @search.query)
+        %></p>
       </li>
     <% end %>
   </ul>
 <% end %>
 
-<div style="margin-top:24px">
-  <%= link_to "← Ask another question", new_search_path, style: "color:#3182ce;text-decoration:none" %>
-  &nbsp;&nbsp;
-  <%= link_to "Manage documents", documents_path, style: "color:#718096;text-decoration:none" %>
+<div style="margin-top:24px;display:flex;gap:16px">
+  <%= link_to "Ask another question", new_search_path,
+      style: "background:#3182ce;color:white;padding:8px 16px;border-radius:4px;text-decoration:none;font-size:0.9rem" %>
+  <%= link_to "Manage documents", documents_path,
+      style: "color:#718096;text-decoration:none;font-size:0.9rem;padding:8px 0" %>
 </div>
