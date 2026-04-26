@@ -59,7 +59,7 @@ class AnswerBuilder
   def pick_top(scored)
     seen = Set.new
     # Primary sort: term overlap descending; secondary: chunk distance ascending
-    scored.sort_by { |s| [-s[:score], s[:distance]] }
+    scored.sort_by { |s| [ -s[:score], s[:distance] ] }
           .each_with_object([]) do |s, result|
             next if seen.include?(s[:text])
             seen.add(s[:text])
@@ -76,6 +76,6 @@ class AnswerBuilder
         content: chunk.content,
         distance: chunk.respond_to?(:neighbor_distance) && chunk.neighbor_distance ? chunk.neighbor_distance.round(4) : nil
       }
-    end.uniq { |s| [s[:title], s[:chunk_position]] }
+    end.uniq { |s| [ s[:title], s[:chunk_position] ] }
   end
 end

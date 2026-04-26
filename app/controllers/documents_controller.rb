@@ -30,13 +30,13 @@ class DocumentsController < ApplicationController
     if uploaded.present?
       content = TextExtractor.new(uploaded).call
       title   = title.presence || File.basename(uploaded.original_filename, ".*").humanize
-      [title, content]
+      [ title, content ]
     elsif pasted.present?
       if title.blank?
         redirect_to documents_path, alert: "Title is required when pasting text."
         return
       end
-      [title, pasted]
+      [ title, pasted ]
     else
       redirect_to documents_path, alert: "Provide a file or paste text content."
       nil

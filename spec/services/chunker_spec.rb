@@ -16,7 +16,7 @@ RSpec.describe Chunker do
 
       it "assigns sequential positions" do
         chunks = described_class.new(text).call
-        expect(chunks.map { |c| c[:position] }).to eq([0, 1, 2])
+        expect(chunks.map { |c| c[:position] }).to eq([ 0, 1, 2 ])
       end
 
       it "adds overlap from next paragraph to each chunk" do

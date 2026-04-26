@@ -3,7 +3,7 @@ require "tempfile"
 
 RSpec.describe "Documents", type: :request do
   def txt_upload(content, filename = "doc.txt")
-    tmp = Tempfile.new(["doc", ".txt"])
+    tmp = Tempfile.new([ "doc", ".txt" ])
     tmp.write(content)
     tmp.rewind
     Rack::Test::UploadedFile.new(tmp.path, "text/plain", true, original_filename: filename)
@@ -111,7 +111,7 @@ RSpec.describe "Documents", type: :request do
 
     context "with an unsupported file type" do
       it "redirects with an alert" do
-        tmp = Tempfile.new(["data", ".csv"])
+        tmp = Tempfile.new([ "data", ".csv" ])
         tmp.write("col1,col2")
         tmp.rewind
         upload = Rack::Test::UploadedFile.new(tmp.path, "text/csv", true, original_filename: "data.csv")

@@ -3,7 +3,7 @@ require "tempfile"
 
 RSpec.describe TextExtractor do
   def make_upload(content, filename, content_type = "text/plain")
-    tmp = Tempfile.new([File.basename(filename, ".*"), File.extname(filename)])
+    tmp = Tempfile.new([ File.basename(filename, ".*"), File.extname(filename) ])
     tmp.binmode
     tmp.write(content)
     tmp.rewind

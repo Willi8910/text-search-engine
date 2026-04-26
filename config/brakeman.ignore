@@ -1,0 +1,10 @@
+{
+  "ignored_warnings": [
+    {
+      "fingerprint": "edf687f759ec9765bd5db185dbc615c80af77d6e7e19386fc42934e7a80307af",
+      "note": "Ruby 3.2.3 EOL — upgrading Ruby is out of scope for this project"
+    }
+  ],
+  "updated": "2026-04-26",
+  "brakeman_version": "8.0.4"
+}

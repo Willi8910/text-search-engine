@@ -12,7 +12,7 @@ RSpec.describe AnswerBuilder do
   end
 
   describe "#call" do
-    subject { described_class.new(query, [chunk1, chunk2]).call }
+    subject { described_class.new(query, [ chunk1, chunk2 ]).call }
 
     let(:query) { "machine learning computers" }
 
@@ -37,8 +37,8 @@ RSpec.describe AnswerBuilder do
     end
 
     it "deduplicates sources" do
-      result = described_class.new(query, [chunk1, chunk1]).call
-      expect(result[:sources].uniq { |s| [s[:title], s[:chunk_position]] }).to eq(result[:sources])
+      result = described_class.new(query, [ chunk1, chunk1 ]).call
+      expect(result[:sources].uniq { |s| [ s[:title], s[:chunk_position] ] }).to eq(result[:sources])
     end
 
     context "with no chunks" do

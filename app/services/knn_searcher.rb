@@ -37,9 +37,9 @@ class KnnSearcher
     return [] if chunk_ids.empty?
 
     # Compute cosine distance via pgvector so neighbor_distance is available
-    vec_literal = "[#{@query_vec.join(",")}]"
+    quoted_vec = Chunk.connection.quote("[#{@query_vec.join(",")}]")
     Chunk.where(id: chunk_ids)
-         .select("chunks.*, (embedding <=> '#{vec_literal}') AS neighbor_distance")
+         .select("chunks.*, (embedding <=> #{quoted_vec}) AS neighbor_distance")
          .preload(:document)
          .order("neighbor_distance")
          .to_a
