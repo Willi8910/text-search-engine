@@ -1,4 +1,8 @@
 class SearchesController < ApplicationController
+  def index
+    @searches = Search.recent
+  end
+
   def new
   end
 
@@ -10,13 +14,19 @@ class SearchesController < ApplicationController
       return
     end
 
-    chunks = KnnSearcher.new(query).call
-    result = AnswerBuilder.new(query, chunks).call
+    chunks  = KnnSearcher.new(query).call
+    result  = AnswerBuilder.new(query, chunks).call
 
-    @query   = query
-    @answer  = result[:answer]
-    @sources = result[:sources]
+    @search = Search.create!(
+      query:   query,
+      answer:  result[:answer],
+      sources: result[:sources]
+    )
 
-    render :show
+    redirect_to search_path(@search)
+  end
+
+  def show
+    @search = Search.find(params[:id])
   end
 end

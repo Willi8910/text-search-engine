@@ -9,7 +9,7 @@
   </div>
 <% end %>
 
-<%= form_with url: searches_path, method: :post, local: true do |f| %>
+<%= form_with url: searches_path, method: :post, local: true, data: { turbo: false } do |f| %>
   <div style="margin-bottom:16px">
     <%= f.label :query, "Your Question", style: "display:block;margin-bottom:8px;font-weight:bold;font-size:1.1rem" %>
     <%= f.text_area :query, rows: 3,

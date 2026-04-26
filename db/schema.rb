@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_24_124554) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_25_041500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -19,7 +19,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_24_124554) do
     t.text "content", null: false
     t.datetime "created_at", null: false
     t.bigint "document_id", null: false
-    t.vector "embedding", limit: 512
+    t.vector "embedding", limit: 2048
     t.integer "position", null: false
     t.jsonb "term_vector", default: {}
     t.datetime "updated_at", null: false
@@ -32,6 +32,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_24_124554) do
     t.text "raw_content", null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "searches", force: :cascade do |t|
+    t.text "answer"
+    t.datetime "created_at", null: false
+    t.string "query", null: false
+    t.jsonb "sources", default: []
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_searches_on_created_at"
   end
 
   add_foreign_key "chunks", "documents"

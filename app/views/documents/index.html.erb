@@ -6,17 +6,28 @@
   <%# Upload form %>
   <div>
     <h2 style="font-size:1.1rem;margin-bottom:12px">Upload Document</h2>
-    <%= form_with url: documents_path, method: :post, local: true do |f| %>
+    <%= form_with url: documents_path, method: :post, local: true, multipart: true do |f| %>
       <div style="margin-bottom:12px">
-        <%= f.label :title, "Title", style: "display:block;margin-bottom:4px;font-weight:bold" %>
-        <%= f.text_field :title, placeholder: "Document title",
+        <%= f.label :title, "Title (optional for file uploads)", style: "display:block;margin-bottom:4px;font-weight:bold" %>
+        <%= f.text_field :title, placeholder: "Leave blank to use filename",
             style: "width:100%;padding:8px;border:1px solid #cbd5e0;border-radius:4px;box-sizing:border-box" %>
       </div>
+
+      <div style="margin-bottom:16px;padding:16px;border:2px dashed #bee3f8;border-radius:6px;background:#ebf8ff">
+        <label style="display:block;font-weight:bold;margin-bottom:8px">
+          Upload File <span style="font-weight:normal;color:#718096">(PDF or TXT)</span>
+        </label>
+        <%= f.file_field :file, accept: ".pdf,.txt",
+            style: "width:100%;font-size:0.95rem" %>
+      </div>
+
+      <div style="text-align:center;color:#a0aec0;margin-bottom:12px;font-size:0.9rem">— or paste text below —</div>
+
       <div style="margin-bottom:12px">
-        <%= f.label :raw_content, "Content", style: "display:block;margin-bottom:4px;font-weight:bold" %>
-        <%= f.text_area :raw_content, rows: 10, placeholder: "Paste your text here…",
+        <%= f.text_area :raw_content, rows: 8, placeholder: "Paste plain text here…",
             style: "width:100%;padding:8px;border:1px solid #cbd5e0;border-radius:4px;box-sizing:border-box;font-family:inherit" %>
       </div>
+
       <%= f.submit "Ingest Document",
           style: "background:#3182ce;color:white;padding:10px 20px;border:none;border-radius:4px;cursor:pointer" %>
     <% end %>
@@ -35,7 +46,8 @@
         <% @documents.each do |doc| %>
           <li style="border:1px solid #e2e8f0;border-radius:4px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start">
             <div>
-              <strong><%= doc.title %></strong>
+              <%= link_to doc.title, document_path(doc),
+                  style: "font-weight:bold;color:#2d3748;text-decoration:none" %>
               <div style="font-size:0.85rem;color:#718096;margin-top:2px">
                 <%= doc.chunks.count %> chunks &middot;
                 <%= doc.created_at.strftime("%b %d, %Y") %>

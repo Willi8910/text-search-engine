@@ -5,13 +5,14 @@ class DocumentIngestionService
     document = Document.create!(title: title, raw_content: raw_content)
     chunk_data = Chunker.new(raw_content).call
 
-    # Build corpus-level IDF and vocabulary from raw chunk data
+    # Build IDF from ALL existing chunks + new chunks for global consistency
     raw_chunks = chunk_data.map { |c| ChunkContent.new(c[:content]) }
-    idf_weights = Vectorizer.compute_corpus_idf(raw_chunks)
-    vocabulary   = Vectorizer.build_vocabulary(raw_chunks)
+    existing_chunks = Chunk.where.not(document_id: document.id)
+    all_corpus = existing_chunks.to_a + raw_chunks
+    idf_weights = Vectorizer.compute_corpus_idf(all_corpus)
 
     chunk_data.each do |cd|
-      result = Vectorizer.new(cd[:content], idf_weights: idf_weights, vocabulary: vocabulary).call
+      result = Vectorizer.new(cd[:content], idf_weights: idf_weights).call
 
       document.chunks.create!(
         position:    cd[:position],

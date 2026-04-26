@@ -1,0 +1,40 @@
+<% content_for :title, "Search History" %>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+  <h1 style="margin:0">Search History</h1>
+  <%= link_to "New search →", new_search_path,
+      style: "background:#3182ce;color:white;padding:8px 16px;border-radius:4px;text-decoration:none;font-size:0.9rem" %>
+</div>
+
+<% if @searches.empty? %>
+  <p style="color:#718096">No searches yet. <%= link_to "Ask a question", new_search_path, style: "color:#3182ce" %> to get started.</p>
+<% else %>
+  <ul style="list-style:none;padding:0;margin:0">
+    <% @searches.each do |search| %>
+      <li style="border:1px solid #e2e8f0;border-radius:6px;margin-bottom:10px;overflow:hidden">
+        <%= link_to search_path(search), style: "display:block;padding:14px 16px;text-decoration:none;color:inherit" do %>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
+            <div style="flex:1;min-width:0">
+              <p style="margin:0 0 6px;font-weight:bold;color:#2d3748;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                <%= search.query %>
+              </p>
+              <p style="margin:0;color:#718096;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                <%= search.answer.to_s.truncate(120) %>
+              </p>
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <span style="font-size:0.8rem;color:#a0aec0;display:block">
+                <%= search.created_at.strftime("%b %d, %Y") %>
+              </span>
+              <span style="font-size:0.8rem;color:#a0aec0;display:block">
+                <%= search.created_at.strftime("%H:%M") %>
+              </span>
+              <% source_count = (search.sources || []).size %>
+              <span style="font-size:0.75rem;color:#cbd5e0"><%= source_count %> source<%= "s" if source_count != 1 %></span>
+            </div>
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

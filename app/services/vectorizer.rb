@@ -1,5 +1,7 @@
+require "zlib"
+
 class Vectorizer
-  EMBEDDING_DIM = 512
+  EMBEDDING_DIM = 2048
 
   STOP_WORDS = %w[
     a about above after again against all am an and any are aren't as at be
@@ -20,10 +22,9 @@ class Vectorizer
 
   Result = Struct.new(:term_weights, :embedding_array)
 
-  def initialize(content, idf_weights: {}, vocabulary: [])
+  def initialize(content, idf_weights: {})
     @content = content.to_s
     @idf_weights = idf_weights
-    @vocabulary = vocabulary
   end
 
   def call
@@ -80,18 +81,9 @@ class Vectorizer
   end
 
   def build_embedding(weights)
-    # Always produce EMBEDDING_DIM dimensions.
-    # When a vocabulary is provided, map terms via their sorted index hashed into EMBEDDING_DIM.
-    # When no vocabulary, fall back to direct hashing of term strings.
     vec = Array.new(EMBEDDING_DIM, 0.0)
     weights.each do |term, score|
-      if @vocabulary.empty?
-        idx = term.hash.abs % EMBEDDING_DIM
-      else
-        vocab_idx = @vocabulary.index(term)
-        next unless vocab_idx
-        idx = vocab_idx % EMBEDDING_DIM
-      end
+      idx = Zlib.crc32(term) % EMBEDDING_DIM
       vec[idx] += score
     end
     normalize(vec)
