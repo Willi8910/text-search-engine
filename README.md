@@ -4,6 +4,10 @@ A Ruby on Rails knowledge assistant where users upload text documents and ask qu
 
 **Stack:** Ruby 3.2, Rails 8, PostgreSQL + pgvector, ERB, RSpec
 
+
+https://github.com/user-attachments/assets/8e5ad8ff-e449-4d6c-9c6f-a7abb40158a1
+
+
 ---
 
 ## How It Works
