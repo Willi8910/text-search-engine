@@ -14,7 +14,8 @@ RSpec.describe Vectorizer do
     end
 
     it "includes content words in term_weights" do
-      expect(result.term_weights.keys).to include("quick", "brown", "fox", "jumps", "lazy", "dog")
+      # After stemming: "jumps" -> "jump"
+      expect(result.term_weights.keys).to include("quick", "brown", "fox", "jump", "lazy", "dog")
     end
 
     it "produces non-negative TF-IDF scores" do
@@ -73,7 +74,8 @@ RSpec.describe Vectorizer do
       vocab = described_class.build_vocabulary(chunks)
       expect(vocab).to be_a(Array)
       expect(vocab).to eq(vocab.sort)
-      expect(vocab).to include("machine", "learning", "deep")
+      # After stemming: "learning" -> "learn", "algorithms" -> "algorithm", "networks" -> "network"
+      expect(vocab).to include("machine", "learn", "deep")
     end
   end
 end
